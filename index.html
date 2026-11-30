@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SZEF SOFTWARE</title>
+<style>
+body {
+    background: #090909;
+    color: #eeeeee;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+main {
+    max-width: 850px;
+    margin: auto;
+    padding: 30px;
+}
+header {
+    color: #ff4545;
+    font-size: 24px;
+    font-weight: bold;
+}
+h1 {
+    font-size: clamp(40px, 8vw, 76px);
+    color: #ff4545;
+    margin-bottom: 10px;
+}
+section {
+    background: #171717;
+    border: 1px solid #333;
+    border-radius: 16px;
+    padding: 25px;
+    margin-top: 30px;
+}
+a.download {
+    display: inline-block;
+    background: #b92335;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+pre {
+    white-space: pre-wrap;
+    font: inherit;
+}
+footer {
+    text-align: center;
+    color: #777;
+    margin-top: 50px;
+}
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+<body>
+<main>
+<header>SZEF SOFTWARE</header>
+<h1>SZEF CLICKER</h1>
+<p>Minecraft • Windows • Online</p>
+
+<section>
+<h2 id="version">Sprawdzanie wersji...</h2>
+<a id="download" class="download" hidden>
+POBIERZ PROGRAM
+</a>
+<p>Instalacja ręczna.</p>
+<h3>Lista zmian</h3>
+<pre id="notes"></pre>
+</section>
+
+<footer>© 2026 SZEF SOFTWARE</footer>
+</main>
+
+<script>
+const URL = 'https://rwkndvdxtpgktsioqnrk.supabase.co';
+const API = 'sb_publishable_rWZOYJYVQYS81WFydeugtA_FsSBDC3t';
+
+async function loadRelease() {
+    try {
+        const response = await fetch(
+            URL + '/rest/v1/rpc/get_szef_release',
+            {
+                method: 'POST',
+                headers: {
+                    'apikey': API,
+                    'Content-Type': 'application/json'
+                },
+                body: '{}'
+            }
+        );
+
+        if (!response.ok) throw new Error();
+
+        const release = await response.json();
+
+        document.getElementById('version').textContent =
+            'Aktualna wersja: V' + release.version;
+
+        document.getElementById('notes').textContent =
+            release.notes || 'Brak opisu zmian';
+
+        const download = document.getElementById('download');
+        const link = new window.URL(release.url);
+
+        if (link.protocol === 'https:' &&
+            link.origin === URL &&
+            link.pathname.startsWith('/storage/v1/object/public/szef-releases/')) {
+            download.href = link.href;
+            download.hidden = false;
+        }
+    } catch (error) {
+        document.getElementById('version').textContent =
+            'Nie udało się pobrać informacji o wersji.';
+    }
+}
+
+loadRelease();
+</script>
+</body>
+</html>
